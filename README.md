@@ -16,6 +16,15 @@ This repo shows the whole path in seven steps, with code you can run for steps 2
 
 **The one-sentence version.** We let a language model tell us which of Kipling's 32 lines "feel alike", found five natural groups, read what each group is about, and wrote one small kid-sized song unit for each, then turned each unit into a scene.
 
+
+## Watch and listen
+
+- Video: [Kipling_if](https://youtu.be/322enjxkCVE) (about 5 minutes 40 seconds)
+- Song: [Kipling_if on Suno](https://suno.com/song/8d7d3682-855e-41d4-b474-18649ee4a388)
+
+The song was made with [Suno](https://suno.com). The pictures were drawn with an image generator, then split into layers and moved as paper cut-outs by code.
+
+
 ## Run it
 
 ```bash
@@ -273,7 +282,7 @@ Between units the song returns to one image: **"Same light, farther along."** A 
 
 ## 7. From song to video
 
-The song was made with an AI music tool (Suno) from the lyrics above. The video is a **paper cut-out animation moved by code**:
+The song was made with Suno. The pictures were drawn with an image generator, then split into layers and animated as **paper cut-outs moved by code**:
 
 1. **Character sheets first.** Each girl got a reference sheet (turnaround, wardrobe and props, lighting and weather, expressions, with a neutral face) so every drawing looks like the same person. The older girl is the same face as the younger one, taller, with relaxed hair and a teen-age version of the same colors. Neither has a name; we call them *the younger girl* and *the older girl*.
 
@@ -293,6 +302,7 @@ The finished video has 84 shots and runs about 5 minutes 40 seconds. It is not i
 | Path | What |
 |---|---|
 | `README.md` | this tour |
+| `LICENSE` | CC BY-NC 4.0 (full legal code) |
 | `pipeline.py` | steps 2 to 5 as small functions plus a command line |
 | `walkthrough.ipynb` | the same steps, narrated, with outputs saved |
 | `requirements.txt` | pinned versions |
@@ -305,4 +315,13 @@ The finished video has 84 shots and runs about 5 minutes 40 seconds. It is not i
 - Poem: Rudyard Kipling, "If—" (1910), public domain.
 - Analysis, song, video and this walkthrough: EngrStudent and Grok.
 - Embedding model: `all-MiniLM-L6-v2` (sentence-transformers, Apache-2.0). Method inspiration: *The Loss Kernel* (arXiv:2509.26537).
-- A personal creative project. Private repo; please don't redistribute the images or lyrics.
+
+## License
+
+Copyright © 2026 EngrStudent and Grok.
+
+The contents of this repository (text, figures, stills, lyrics, and code) are licensed under [Creative Commons Attribution-NonCommercial 4.0 International](https://creativecommons.org/licenses/by-nc/4.0/) (CC BY-NC 4.0). You may share and adapt the work with credit, but not for commercial use. The full legal text is in [`LICENSE`](LICENSE).
+
+Kipling's "If—" (1910) is in the public domain and is not covered by this license.
+
+The linked [video](https://youtu.be/322enjxkCVE) and [Suno song](https://suno.com/song/8d7d3682-855e-41d4-b474-18649ee4a388) are part of the same project and are also shared under CC BY-NC 4.0.
