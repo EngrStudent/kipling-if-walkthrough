@@ -1,0 +1,13 @@
+# Verified on Linux, Python 3.13.5. CPU torch is enough:
+#   python -m venv venv && . venv/bin/activate
+#   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements.txt
+numpy==2.5.4
+scikit-learn==1.9.1
+networkx==3.7
+matplotlib==3.11.2
+sentence-transformers==6.2.0
+# only for the notebook:
+nbformat==5.11.1
+nbconvert==7.17.2
+ipykernel==7.4.0
