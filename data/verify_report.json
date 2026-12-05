@@ -1,0 +1,9 @@
+{
+  "clauses_identical": true,
+  "embeddings_max_abs_diff": 4.992828372962776e-10,
+  "soft_sim_max_abs_diff": 4.995803770668772e-10,
+  "same_five_groups_of_lines": true,
+  "same_community_ids_as_original": true,
+  "n_communities": 5,
+  "PASS": true
+}

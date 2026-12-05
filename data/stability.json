@@ -1,0 +1,10 @@
+{
+  "seeds": 50,
+  "identical_to_seed42": 9,
+  "mean_adjusted_rand": 0.7147007062458318,
+  "min_adjusted_rand": 0.24003392705682783,
+  "n_communities_range": [
+    3,
+    5
+  ]
+}
