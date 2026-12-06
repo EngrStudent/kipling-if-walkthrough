@@ -1,11 +1,11 @@
 """
-Kipling's "If-" -> clauses -> embeddings -> loss-kernel proxy -> graph -> 5 clusters.
+Kipling's "If-" -> clauses -> embeddings -> similarity -> graph -> 5 clusters.
 
 Reproduces steps 2-5 of the walkthrough. Run:  python pipeline.py            (build everything)
                                                python pipeline.py --verify   (build, then compare to reference/)
 Each function below is one step; walkthrough.ipynb calls them one at a time and explains them.
 
-The method follows the original analysis package exactly (same model, temperature, 85th-percentile
+The method follows the original analysis exactly (same model, temperature, 85th-percentile
 edge cut, Louvain seed 42), so the clusters can be compared with the originals in reference/.
 """
 import argparse, json, sys
@@ -43,7 +43,7 @@ def load_clauses(path=DATA / "poem.txt"):
     lines = [l.strip() for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
     return [{"id": i + 1, "text": t, "line": i + 1} for i, t in enumerate(lines)]
 
-# ---------------------------------------------------------------- step 3: embeddings + kernel proxy
+# ---------------------------------------------------------------- step 3: embeddings + similarity
 def embed(texts, model_name=MODEL_NAME):
     from sentence_transformers import SentenceTransformer
     return SentenceTransformer(model_name).encode(texts, show_progress_bar=False)
@@ -56,7 +56,7 @@ def temperature_scale(sim, temperature=TAU):
     e = np.exp(shifted / temperature)
     return e / e.sum(axis=1, keepdims=True)
 
-def kernel_proxy(embeddings, temperature=TAU):
+def soft_similarity(embeddings, temperature=TAU):
     sim = cosine_similarity(embeddings)
     return sim, temperature_scale(sim, temperature)
 
@@ -202,7 +202,7 @@ def main():
     clauses = load_clauses(); (DATA / "clauses.json").write_text(json.dumps(clauses, indent=2, ensure_ascii=False))
     print(f"step 2: {len(clauses)} clauses")
     emb = embed([c["text"] for c in clauses]); np.save(DATA / "embeddings.npy", emb)
-    sim, soft = kernel_proxy(emb); np.save(DATA / "soft_sim_tau0.5.npy", soft)
+    sim, soft = soft_similarity(emb); np.save(DATA / "soft_sim_tau0.5.npy", soft)
     print(f"step 3: embeddings {emb.shape}, soft similarity {soft.shape}")
     G, thr = build_graph(soft, clauses)
     print(f"step 4: graph with {G.number_of_nodes()} nodes, {G.number_of_edges()} edges, threshold {thr:.6f}")
@@ -213,7 +213,7 @@ def main():
                "threshold": thr, "model": "all-MiniLM-L6-v2", "temperature": TAU, "louvain_seed": SEED,
                "unit_of_community": {str(c): UNITS[c][0] for c in UNITS}}
     (DATA / "summary.json").write_text(json.dumps(summary, indent=2))
-    draw_graph(G, cmap, FIG / "clause_graph.png"); draw_clusters(comms, cmap, clauses, FIG / "clusters.png"); draw_heatmap(soft, comms, cmap, FIG / "kernel_heatmap.png")
+    draw_graph(G, cmap, FIG / "clause_graph.png"); draw_clusters(comms, cmap, clauses, FIG / "clusters.png"); draw_heatmap(soft, comms, cmap, FIG / "similarity_heatmap.png")
     (DATA / "cluster_table.md").write_text(cluster_table(comms, clauses))
     print("figures + data written")
     if a.stability:

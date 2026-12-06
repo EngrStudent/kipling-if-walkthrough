@@ -8,13 +8,13 @@ This repo shows the whole path in seven steps, with code you can run for steps 2
 |---|---|---|
 | 1 | The poem | [below](#1-the-poem) · `data/poem.txt` |
 | 2 | Split into clauses | `pipeline.py`, `walkthrough.ipynb` |
-| 3 | Embeddings and a loss-kernel stand-in | same |
+| 3 | Embeddings and similarity | same |
 | 4 | The network graph | `figures/clause_graph.svg` |
 | 5 | Louvain clustering into five colors | `figures/clusters.svg`, `data/cluster_table.md` |
 | 6 | Translation: grown-man meaning → kid meaning → song line → scene | [below](#6-translation-adult-meaning--kid-meaning--song--scene) · `stills/` |
 | 7 | From song to video | [below](#7-from-song-to-video) |
 
-**The one-sentence version.** We let a language model tell us which of Kipling's 32 lines "feel alike", found five natural groups, read what each group is about, and wrote one small kid-sized song unit for each, then turned each unit into a scene.
+**The one-sentence version.** We wrote five kid-sized song units from a human reading of the poem. Separately, we embedded the 32 lines, built a similarity graph, and found five communities; those groups were then mapped onto the already-named units as a way of seeing which lines travel together. Each unit became a scene.
 
 
 ## Watch and listen
@@ -50,19 +50,15 @@ It is advice from one generation of men to the next: stay calm under blame, don'
 
 We cut the poem into its 32 printed lines and treat each as a "clause", the thing we compare. Lines are not always whole thoughts (line 2 only makes sense after line 1), but they are a clean, repeatable unit. Code: `load_clauses()`.
 
-## 3. Embeddings, and the "loss kernel" stand-in
+## 3. Embeddings and similarity
 
 *Plain words for a curious adult.*
 
-- **Embedding.** A small language model reads each line and returns 384 numbers. Think of it as a pin on a map of meaning: lines that say similar things land near each other. The model reads each line alone, so it is good at topic and wording, weaker at Kipling's argument across lines.
+- **Embedding.** A small language model (`all-MiniLM-L6-v2`) reads each line and returns 384 numbers. Think of it as a pin on a map of meaning: lines that say similar things land near each other. The model reads each line alone, so it is good at topic and wording, weaker at Kipling's argument across lines.
 - **Cosine similarity.** For two pins, ask how closely the arrows from the origin point the same way: 1 = identical, 0 = unrelated. Between different lines of the poem it ranges from about −0.02 to 0.52 (average 0.20), so no two lines are near-duplicates. The most alike pair is lines 19 and 20 ("And lose, and start again…" / "And never breathe a word about your loss").
-- **Temperature.** Raw similarities all look about the same, so we sharpen them with a *temperature* (0.5 here) and normalise each row. Low temperature: only close neighbours matter. High: everything counts a little.
+- **Temperature.** Raw similarities all look about the same, so we sharpen them with a *temperature* (0.5 here) and normalise each row so it sums to 1. Low temperature: only close neighbours matter. High: everything counts a little. The result is a "soft similarity" matrix: how much attention each line would give the others.
 
-**What is the *loss kernel*, and why is this only a stand-in?** The [Loss Kernel](https://arxiv.org/abs/2509.26537) (Adam, Furman, Hoogland, 2025) is a way to ask a *trained neural network* which of its examples it treats as "the same kind of thing". You nudge the network's internal settings a little, in ways that don't hurt it, many times over; each time you record how much the network's error on every example moves. Two examples whose errors rise and fall together are tied together in the network's eyes. That table of "moves together" is the kernel.
-
-We did **not** run that. There is no trained network and no nudging. We borrowed the *idea*, "similarity as a model sees it, sharpened with a temperature", and used the cheap substitute: sentence-embedding similarity. So everything below is **loss-kernel-inspired**, not a loss-kernel result.
-
-![similarity matrix](figures/kernel_heatmap.svg)
+![similarity matrix](figures/similarity_heatmap.svg)
 
 *The matrix of "how alike" every pair of lines is (a line with itself is left blank). On the right the lines are reordered by group: brighter blocks along the diagonal show lines that belong together. The effect is real but modest. The average soft-similarity of two lines in the same group is 0.0316 versus 0.0270 for lines in different groups.*
 
@@ -92,15 +88,17 @@ Louvain only says "group 0, 1, 2…". The color names are the song's five *units
 
 The same table in text form is in [`data/cluster_table.md`](data/cluster_table.md).
 
+**How the groups relate to the song.** The five song units were written first, from a human reading of the poem (a line-by-line meaning map, then lyric drafts). The clustering was a separate analysis of the 32 lines. Matching each Louvain group to a unit (group 4 to RED, 1 to BLUE, 0 to YELLOW, 2 to GREEN, 3 to ORANGE) was a later human reading of what those lines have in common. The clustering did not write the lyrics and did not choose the five colors; some lines sit loosely in their group.
+
 **Does the code reproduce the original analysis?** Yes. The notebook and `pipeline.py` regenerate the same embeddings (max difference under 1e-9, which is just rounding in the stored copy), the same similarity matrix, and exactly the same five groups of lines with the same group numbers as the original run kept in `reference/`.
 
-**How much should you trust five groups? Less than the picture suggests.** We reran Louvain with 50 different seeds: 9 of 50 gave exactly these five groups; the rest gave 3 to 5 groups, usually close variants (mean adjusted Rand index 0.71 against ours, lowest 0.24). The cores are stable, the edges are soft. Also: 32 lines is a small sample, the model reads lines in isolation, and the 85th-percentile cut and tau = 0.5 were choices. Some lines fit their group's theme loosely (line 1, "keep your head", sits with the "keep going" group; line 32, "be a Man, my son", sits there too, and has no kid-sized translation at all). Read the colors as a **lens that organised the song**, not a measurement of what Kipling meant.
+**How much should you trust five groups? Less than the picture suggests.** We reran Louvain with 50 different seeds: 9 of 50 gave exactly these five groups; the rest gave 3 to 5 groups, usually close variants (mean adjusted Rand index 0.71 against ours, lowest 0.24). The cores are stable, the edges are soft. Also: 32 lines is a small sample, the model reads lines in isolation, and the 85th-percentile cut and tau = 0.5 were choices. Some lines fit their group's theme loosely (line 1, "keep your head", sits with the "keep going" group; line 32, "be a Man, my son", sits there too, and has no kid-sized translation at all). Read the colors as a **lens, not a measurement** of what Kipling meant.
 
 ---
 
 ## 6. Translation: adult meaning → kid meaning → song → scene
 
-For each color we wrote four things: what Kipling's lines mean for a grown man, what the same idea is in a child's day, a short song unit, and a scene for the video.
+For each of the five song units we wrote four things: what Kipling's lines mean for a grown man, what the same idea is in a child's day, a short song unit, and a scene for the video. The Kipling lines listed under each unit are the ones that ended up in that unit's mapped cluster.
 
 **Rules we gave ourselves** (from a short design "bible" we kept):
 1. **Same shape as the poem.** Every unit uses Kipling's "If you can…" grammar ("If the rest is really earned, you can sit and watch the sun").
@@ -307,14 +305,14 @@ The finished video has 84 shots and runs about 5 minutes 40 seconds. It is not i
 | `walkthrough.ipynb` | the same steps, narrated, with outputs saved |
 | `requirements.txt` | pinned versions |
 | `data/` | `poem.txt` (input) and generated `clauses.json`, `summary.json`, `cluster_table.md`, `stability.json`, `verify_report.json` (running the pipeline also writes `embeddings.npy` and `soft_sim_tau0.5.npy`, which are not committed) |
-| `figures/` | `clause_graph.svg`, `clusters.svg`, `kernel_heatmap.svg` (running the pipeline also writes PNG copies, not committed) |
+| `figures/` | `clause_graph.svg`, `clusters.svg`, `similarity_heatmap.svg` (running the pipeline also writes PNG copies, not committed) |
 | `reference/` | outputs of the original analysis (clauses, summary, embeddings and similarity as CSV), for `--verify` |
 | `stills/` | one scene per color and the two character turnarounds (pictures stored as SVG wrappers) |
 
 ## Credits and notes
 - Poem: Rudyard Kipling, "If—" (1910), public domain.
 - Analysis, song, video and this walkthrough: EngrStudent and Grok.
-- Embedding model: `all-MiniLM-L6-v2` (sentence-transformers, Apache-2.0). Method inspiration: *The Loss Kernel* (arXiv:2509.26537).
+- Embedding model: `all-MiniLM-L6-v2` (sentence-transformers, Apache-2.0).
 
 ## License
 
