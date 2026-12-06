@@ -14,7 +14,7 @@ This repo shows the whole path in seven steps, with code you can run for steps 2
 | 6 | Translation: grown-man meaning → kid meaning → song line → scene | [below](#6-translation-adult-meaning--kid-meaning--song--scene) · `stills/` |
 | 7 | From song to video | [below](#7-from-song-to-video) |
 
-**The one-sentence version.** We wrote five kid-sized song units from a human reading of the poem. Separately, we embedded the 32 lines, built a similarity graph, and found five communities; those groups were then mapped onto the already-named units as a way of seeing which lines travel together. Each unit became a scene.
+**The one-sentence version.** We embedded the 32 lines, built a similarity graph, and explored it together (EngrStudent and Grok): we found the lines that stuck together, tried to understand how they combined, and from that interpretation wrote five kid-sized song units. Each unit became a scene.
 
 
 ## Watch and listen
@@ -74,7 +74,7 @@ Each line becomes a **node**. We draw a **link** between two lines only if their
 
 **Louvain** is a community-finding method. Start with every line alone, then keep merging neighbours whenever it makes the groups more tightly linked inside than the graph would predict by chance. We never tell it how many groups; it settled on **five**. (It has a random element, so we fix the seed at 42 to get the same answer every time.)
 
-Louvain only says "group 0, 1, 2…". The color names are the song's five *units*, and matching each group to a unit was a **human reading of what the lines have in common**, not something the code computes:
+Louvain only says "group 0, 1, 2…". The color names are the song's five *units*. EngrStudent and Grok named each group by reading what its lines have in common; the code does not compute those names:
 
 | Group | Unit | What the lines are about |
 |---|---|---|
@@ -88,7 +88,7 @@ Louvain only says "group 0, 1, 2…". The color names are the song's five *units
 
 The same table in text form is in [`data/cluster_table.md`](data/cluster_table.md).
 
-**How the groups relate to the song.** The five song units were written first, from a human reading of the poem (a line-by-line meaning map, then lyric drafts). The clustering was a separate analysis of the 32 lines. Matching each Louvain group to a unit (group 4 to RED, 1 to BLUE, 0 to YELLOW, 2 to GREEN, 3 to ORANGE) was a later human reading of what those lines have in common. The clustering did not write the lyrics and did not choose the five colors; some lines sit loosely in their group.
+**How the groups relate to the song.** We did it interactively from the graph, together: EngrStudent and Grok found the lines that stuck together and tried to understand how they combined. That interpretation became the five song units (group 4 = RED, 1 = BLUE, 0 = YELLOW, 2 = GREEN, 3 = ORANGE) and the lyrics written for kids. The clustering found the groups; EngrStudent and Grok named them and wrote the lyrics. Some lines sit loosely in their group.
 
 **Does the code reproduce the original analysis?** Yes. The notebook and `pipeline.py` regenerate the same embeddings (max difference under 1e-9, which is just rounding in the stored copy), the same similarity matrix, and exactly the same five groups of lines with the same group numbers as the original run kept in `reference/`.
 
@@ -98,7 +98,7 @@ The same table in text form is in [`data/cluster_table.md`](data/cluster_table.m
 
 ## 6. Translation: adult meaning → kid meaning → song → scene
 
-For each of the five song units we wrote four things: what Kipling's lines mean for a grown man, what the same idea is in a child's day, a short song unit, and a scene for the video. The Kipling lines listed under each unit are the ones that ended up in that unit's mapped cluster.
+For each of the five song units we wrote four things: what Kipling's lines mean for a grown man, what the same idea is in a child's day, a short song unit, and a scene for the video. The Kipling lines listed under each unit are the ones that stuck together in that group.
 
 **Rules we gave ourselves** (from a short design "bible" we kept):
 1. **Same shape as the poem.** Every unit uses Kipling's "If you can…" grammar ("If the rest is really earned, you can sit and watch the sun").
